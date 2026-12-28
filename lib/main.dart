@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:product_explorer/core/di/injection.dart';
 import 'package:product_explorer/core/theme/app_theme.dart';
 
 void main() {
+  setupDependencies();
   runApp(const ProductExplorerApp());
 }
 
