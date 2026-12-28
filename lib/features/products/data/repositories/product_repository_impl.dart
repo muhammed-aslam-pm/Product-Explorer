@@ -1,23 +1,47 @@
 import 'package:dio/dio.dart';
 import 'package:product_explorer/core/error/failure.dart';
+import 'package:product_explorer/features/products/data/datasources/product_local_data_source.dart';
 import 'package:product_explorer/features/products/data/datasources/product_remote_data_source.dart';
 import 'package:product_explorer/features/products/data/models/product_model.dart';
 import 'package:product_explorer/features/products/domain/repositories/product_repository.dart';
 
 class ProductRepositoryImpl implements ProductRepository {
-  const ProductRepositoryImpl(this._remoteDataSource);
+  const ProductRepositoryImpl(
+    this._remoteDataSource,
+    this._localDataSource,
+  );
 
   final ProductRemoteDataSource _remoteDataSource;
+  final ProductLocalDataSource _localDataSource;
 
   @override
-  Future<({List<ProductModel> products, int total})> getProducts({
+  Future<({List<ProductModel> products, int total, bool isFromCache})>
+      getProducts({
     int limit = 20,
     int skip = 0,
   }) async {
     try {
-      return await _remoteDataSource.getProducts(limit: limit, skip: skip);
+      final result =
+          await _remoteDataSource.getProducts(limit: limit, skip: skip);
+      await _safeCacheProducts(result.products);
+      return (
+        products: result.products,
+        total: result.total,
+        isFromCache: false,
+      );
     } on DioException catch (e) {
-      throw _mapDioException(e);
+      final failure = _mapDioException(e);
+      if (failure is NetworkFailure && skip == 0) {
+        final cached = _safeGetCachedProducts();
+        if (cached.isNotEmpty) {
+          return (
+            products: cached,
+            total: cached.length,
+            isFromCache: true,
+          );
+        }
+      }
+      throw failure;
     } catch (_) {
       throw const UnexpectedFailure();
     }
@@ -26,11 +50,50 @@ class ProductRepositoryImpl implements ProductRepository {
   @override
   Future<ProductModel> getProduct(int id) async {
     try {
-      return await _remoteDataSource.getProduct(id);
+      final product = await _remoteDataSource.getProduct(id);
+      await _safeCacheProduct(product);
+      return product;
     } on DioException catch (e) {
-      throw _mapDioException(e);
+      final failure = _mapDioException(e);
+      if (failure is NetworkFailure) {
+        final cached = _safeGetCachedProduct(id);
+        if (cached != null) return cached;
+      }
+      throw failure;
     } catch (_) {
       throw const UnexpectedFailure();
+    }
+  }
+
+  Future<void> _safeCacheProducts(List<ProductModel> products) async {
+    try {
+      await _localDataSource.cacheProducts(products);
+    } catch (_) {
+      // Cache write errors must not fail an online request.
+    }
+  }
+
+  Future<void> _safeCacheProduct(ProductModel product) async {
+    try {
+      await _localDataSource.cacheProduct(product);
+    } catch (_) {
+      // Cache write errors must not fail an online request.
+    }
+  }
+
+  List<ProductModel> _safeGetCachedProducts() {
+    try {
+      return _localDataSource.getCachedProducts();
+    } catch (_) {
+      return const [];
+    }
+  }
+
+  ProductModel? _safeGetCachedProduct(int id) {
+    try {
+      return _localDataSource.getCachedProduct(id);
+    } catch (_) {
+      return null;
     }
   }
 

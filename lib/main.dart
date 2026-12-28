@@ -1,10 +1,14 @@
 import 'package:flutter/material.dart';
+import 'package:hive_ce_flutter/hive_flutter.dart';
 import 'package:product_explorer/core/di/injection.dart';
 import 'package:product_explorer/core/theme/app_theme.dart';
 import 'package:product_explorer/features/products/presentation/pages/product_list_page.dart';
 
-void main() {
-  setupDependencies();
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await Hive.initFlutter();
+  final productsBox = await Hive.openBox<String>('products_cache');
+  setupDependencies(productsBox: productsBox);
   runApp(const ProductExplorerApp());
 }
 

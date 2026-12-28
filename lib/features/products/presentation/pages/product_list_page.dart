@@ -111,36 +111,75 @@ class _ProductListViewState extends State<_ProductListView> {
                 message: message,
                 onRetry: () => context.read<ProductListCubit>().loadProducts(),
               ),
-            ProductListLoaded(:final products, :final isLoadingMore) =>
-              RefreshIndicator(
-                onRefresh: () => context.read<ProductListCubit>().refresh(),
-                child: ListView.separated(
-                  controller: _scrollController,
-                  physics: const AlwaysScrollableScrollPhysics(),
-                  padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
-                  itemCount: products.length + (isLoadingMore ? 1 : 0),
-                  separatorBuilder: (_, _) => const SizedBox(height: 12),
-                  itemBuilder: (context, index) {
-                    if (index >= products.length) {
-                      return const Padding(
-                        padding: EdgeInsets.symmetric(vertical: 16),
-                        child: Center(child: CircularProgressIndicator()),
-                      );
-                    }
-                    return ProductCard(
-                      product: products[index],
-                      onTap: () {
-                        Navigator.of(context).push(
-                          MaterialPageRoute<void>(
-                            builder: (_) => ProductDetailPage(
-                              productId: products[index].id,
+            ProductListLoaded(
+              :final products,
+              :final isFromCache,
+              :final isLoadingMore,
+            ) =>
+              Column(
+                children: [
+                  if (isFromCache)
+                    Material(
+                      color: colorScheme.tertiaryContainer,
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 16,
+                          vertical: 8,
+                        ),
+                        child: Row(
+                          children: [
+                            Icon(
+                              Icons.cloud_off_rounded,
+                              size: 18,
+                              color: colorScheme.onTertiaryContainer,
                             ),
-                          ),
-                        );
-                      },
-                    );
-                  },
-                ),
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: Text(
+                                'Offline mode — showing cached products',
+                                style: textTheme.labelMedium?.copyWith(
+                                  color: colorScheme.onTertiaryContainer,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  Expanded(
+                    child: RefreshIndicator(
+                      onRefresh: () =>
+                          context.read<ProductListCubit>().refresh(),
+                      child: ListView.separated(
+                        controller: _scrollController,
+                        physics: const AlwaysScrollableScrollPhysics(),
+                        padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+                        itemCount: products.length + (isLoadingMore ? 1 : 0),
+                        separatorBuilder: (_, _) => const SizedBox(height: 12),
+                        itemBuilder: (context, index) {
+                          if (index >= products.length) {
+                            return const Padding(
+                              padding: EdgeInsets.symmetric(vertical: 16),
+                              child: Center(child: CircularProgressIndicator()),
+                            );
+                          }
+                          return ProductCard(
+                            product: products[index],
+                            onTap: () {
+                              Navigator.of(context).push(
+                                MaterialPageRoute<void>(
+                                  builder: (_) => ProductDetailPage(
+                                    productId: products[index].id,
+                                  ),
+                                ),
+                              );
+                            },
+                          );
+                        },
+                      ),
+                    ),
+                  ),
+                ],
               ),
           };
         },

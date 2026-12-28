@@ -40,7 +40,7 @@ void main() {
           limit: any(named: 'limit'),
           skip: any(named: 'skip'),
         )).thenAnswer(
-      (_) async => (products: [testProduct], total: 1),
+      (_) async => (products: [testProduct], total: 1, isFromCache: false),
     );
     when(() => repository.getProduct(1)).thenAnswer((_) async => testProduct);
 

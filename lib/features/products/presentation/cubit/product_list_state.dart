@@ -20,6 +20,7 @@ class ProductListLoaded extends ProductListState {
   const ProductListLoaded({
     required this.products,
     required this.total,
+    this.isFromCache = false,
     this.isLoadingMore = false,
     this.loadMoreError,
     this.refreshError,
@@ -27,6 +28,7 @@ class ProductListLoaded extends ProductListState {
 
   final List<Product> products;
   final int total;
+  final bool isFromCache;
   final bool isLoadingMore;
   final String? loadMoreError;
   final String? refreshError;
@@ -36,6 +38,7 @@ class ProductListLoaded extends ProductListState {
   ProductListLoaded copyWith({
     List<Product>? products,
     int? total,
+    bool? isFromCache,
     bool? isLoadingMore,
     String? loadMoreError,
     bool clearLoadMoreError = false,
@@ -45,6 +48,7 @@ class ProductListLoaded extends ProductListState {
     return ProductListLoaded(
       products: products ?? this.products,
       total: total ?? this.total,
+      isFromCache: isFromCache ?? this.isFromCache,
       isLoadingMore: isLoadingMore ?? this.isLoadingMore,
       loadMoreError:
           clearLoadMoreError ? null : (loadMoreError ?? this.loadMoreError),
@@ -57,6 +61,7 @@ class ProductListLoaded extends ProductListState {
   List<Object?> get props => [
         products,
         total,
+        isFromCache,
         isLoadingMore,
         loadMoreError,
         refreshError,

@@ -33,6 +33,7 @@ class ProductListCubit extends Cubit<ProductListState> {
         emit(ProductListLoaded(
           products: result.products,
           total: result.total,
+          isFromCache: result.isFromCache,
         ));
       }
     } on Failure catch (e) {
@@ -60,6 +61,7 @@ class ProductListCubit extends Cubit<ProductListState> {
         emit(ProductListLoaded(
           products: result.products,
           total: result.total,
+          isFromCache: result.isFromCache,
         ));
       }
     } on Failure catch (e) {
@@ -90,6 +92,7 @@ class ProductListCubit extends Cubit<ProductListState> {
       emit(ProductListLoaded(
         products: [...current.products, ...result.products],
         total: result.total,
+        isFromCache: result.isFromCache,
       ));
     } on Failure catch (e) {
       if (isClosed) return;
