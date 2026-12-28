@@ -1,17 +1,38 @@
-# product_explorer
+# Product Explorer
 
-A new Flutter project.
+A Flutter application for browsing products from the [DummyJSON Products API](https://dummyjson.com/docs/products), built with Material 3, `flutter_bloc` (Cubit), `dio`, `get_it`, `equatable`, and `hive_ce` for offline caching.
+
+## Features
+
+- **Product List**: Paginated list (20 items per page) with pull-to-refresh, near-bottom infinite scroll, and Material 3 product cards.
+- **Product Details**: Image gallery with page indicator, pricing & discount badge, rating, stock status, conditional brand, warranty, shipping, return policy, and customer reviews.
+- **Offline Support**: Caches fetched products locally with `hive_ce` and displays an offline banner when serving cached data on `NetworkFailure`.
+- **State Handling**: Dedicated loading (skeleton placeholders), empty, and error states with retry actions.
+
+## Architecture
+
+Feature-first layout under `lib/`:
+
+- `core/`: Material 3 `AppTheme`, `DioClient` with timeouts, `Failure` types, and `get_it` dependency injection.
+- `features/products/data/`: `ProductModel`, `ReviewModel`, `ProductRemoteDataSource`, `ProductLocalDataSource`, and `ProductRepositoryImpl`.
+- `features/products/domain/`: `Product` and `Review` entities, and `ProductRepository` interface.
+- `features/products/presentation/`: `ProductListCubit`, `ProductDetailCubit`, pages, and reusable widgets.
 
 ## Getting Started
 
-This project is a starting point for a Flutter application.
+```bash
+flutter pub get
+flutter run
+```
 
-A few resources to get you started if this is your first Flutter project:
+## Verification
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+```bash
+flutter analyze
+flutter test
+flutter build apk --release
+```
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+## Screenshots
+
+> Add device screenshots in `screenshots/` (e.g., `screenshots/product_list.png`, `screenshots/product_detail.png`, `screenshots/offline_mode.png`) after running on a device or emulator.
