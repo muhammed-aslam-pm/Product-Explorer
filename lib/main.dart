@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:product_explorer/core/di/injection.dart';
 import 'package:product_explorer/core/theme/app_theme.dart';
+import 'package:product_explorer/features/products/presentation/pages/product_list_page.dart';
 
 void main() {
   setupDependencies();
@@ -18,10 +19,7 @@ class ProductExplorerApp extends StatelessWidget {
       theme: AppTheme.light,
       darkTheme: AppTheme.dark,
       themeMode: ThemeMode.system,
-      home: Scaffold(
-        appBar: AppBar(title: const Text('Product Explorer')),
-        body: const Center(child: Text('Product Explorer')),
-      ),
+      home: const ProductListPage(),
     );
   }
 }

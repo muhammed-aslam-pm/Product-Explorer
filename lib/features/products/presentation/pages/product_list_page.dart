@@ -1,0 +1,130 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:product_explorer/core/di/injection.dart';
+import 'package:product_explorer/features/products/presentation/cubit/product_list_cubit.dart';
+import 'package:product_explorer/features/products/presentation/cubit/product_list_state.dart';
+import 'package:product_explorer/features/products/presentation/widgets/empty_view.dart';
+import 'package:product_explorer/features/products/presentation/widgets/error_view.dart';
+import 'package:product_explorer/features/products/presentation/widgets/loading_view.dart';
+import 'package:product_explorer/features/products/presentation/widgets/product_card.dart';
+
+class ProductListPage extends StatelessWidget {
+  const ProductListPage({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocProvider(
+      create: (_) => getIt<ProductListCubit>()..loadProducts(),
+      child: const _ProductListView(),
+    );
+  }
+}
+
+class _ProductListView extends StatefulWidget {
+  const _ProductListView();
+
+  @override
+  State<_ProductListView> createState() => _ProductListViewState();
+}
+
+class _ProductListViewState extends State<_ProductListView> {
+  final _scrollController = ScrollController();
+
+  @override
+  void initState() {
+    super.initState();
+    _scrollController.addListener(_onScroll);
+  }
+
+  @override
+  void dispose() {
+    _scrollController
+      ..removeListener(_onScroll)
+      ..dispose();
+    super.dispose();
+  }
+
+  void _onScroll() {
+    if (!_scrollController.hasClients) return;
+    final position = _scrollController.position;
+    if (position.pixels >= position.maxScrollExtent - 200) {
+      context.read<ProductListCubit>().loadMore();
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+    final colorScheme = Theme.of(context).colorScheme;
+
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Product Explorer'),
+        actions: [
+          BlocBuilder<ProductListCubit, ProductListState>(
+            builder: (context, state) {
+              if (state is! ProductListLoaded) return const SizedBox.shrink();
+              return Padding(
+                padding: const EdgeInsets.only(right: 16),
+                child: Center(
+                  child: Text(
+                    '${state.products.length}/${state.total}',
+                    style: textTheme.labelMedium?.copyWith(
+                      color: colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                ),
+              );
+            },
+          ),
+        ],
+      ),
+      body: BlocConsumer<ProductListCubit, ProductListState>(
+        listenWhen: (previous, current) =>
+            current is ProductListLoaded &&
+            current.loadMoreError != null &&
+            (previous is! ProductListLoaded ||
+                previous.loadMoreError != current.loadMoreError),
+        listener: (context, state) {
+          if (state is ProductListLoaded && state.loadMoreError != null) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(content: Text(state.loadMoreError!)),
+            );
+          }
+        },
+        builder: (context, state) {
+          return switch (state) {
+            ProductListInitial() || ProductListLoading() => const LoadingView(),
+            ProductListEmpty() => EmptyView(
+                onRefresh: () => context.read<ProductListCubit>().refresh(),
+              ),
+            ProductListError(:final message) => ErrorView(
+                message: message,
+                onRetry: () => context.read<ProductListCubit>().loadProducts(),
+              ),
+            ProductListLoaded(:final products, :final isLoadingMore) =>
+              RefreshIndicator(
+                onRefresh: () => context.read<ProductListCubit>().refresh(),
+                child: ListView.separated(
+                  controller: _scrollController,
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+                  itemCount: products.length + (isLoadingMore ? 1 : 0),
+                  separatorBuilder: (_, _) => const SizedBox(height: 12),
+                  itemBuilder: (context, index) {
+                    if (index >= products.length) {
+                      return const Padding(
+                        padding: EdgeInsets.symmetric(vertical: 16),
+                        child: Center(child: CircularProgressIndicator()),
+                      );
+                    }
+                    return ProductCard(product: products[index]);
+                  },
+                ),
+              ),
+          };
+        },
+      ),
+    );
+  }
+}

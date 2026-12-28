@@ -15,22 +15,30 @@ class AppTheme {
       brightness: brightness,
     );
 
+    final isLight = brightness == Brightness.light;
+
     return ThemeData(
       useMaterial3: true,
       colorScheme: colorScheme,
+      scaffoldBackgroundColor:
+          isLight ? colorScheme.surfaceContainerLowest : colorScheme.surface,
       appBarTheme: AppBarTheme(
         centerTitle: false,
-        backgroundColor: colorScheme.surface,
+        backgroundColor:
+            isLight ? colorScheme.surfaceContainerLowest : colorScheme.surface,
         foregroundColor: colorScheme.onSurface,
         elevation: 0,
         scrolledUnderElevation: 1,
       ),
       cardTheme: CardThemeData(
         elevation: 0,
-        color: colorScheme.surfaceContainerLow,
+        margin: EdgeInsets.zero,
+        color: isLight ? colorScheme.surface : colorScheme.surfaceContainerLow,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(12),
-          side: BorderSide(color: colorScheme.outlineVariant),
+          borderRadius: BorderRadius.circular(16),
+          side: BorderSide(
+            color: colorScheme.outlineVariant.withValues(alpha: 0.6),
+          ),
         ),
       ),
       inputDecorationTheme: InputDecorationTheme(
