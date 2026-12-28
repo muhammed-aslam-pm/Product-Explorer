@@ -22,12 +22,14 @@ class ProductListLoaded extends ProductListState {
     required this.total,
     this.isLoadingMore = false,
     this.loadMoreError,
+    this.refreshError,
   });
 
   final List<Product> products;
   final int total;
   final bool isLoadingMore;
   final String? loadMoreError;
+  final String? refreshError;
 
   bool get hasMore => products.length < total;
 
@@ -37,6 +39,8 @@ class ProductListLoaded extends ProductListState {
     bool? isLoadingMore,
     String? loadMoreError,
     bool clearLoadMoreError = false,
+    String? refreshError,
+    bool clearRefreshError = false,
   }) {
     return ProductListLoaded(
       products: products ?? this.products,
@@ -44,11 +48,19 @@ class ProductListLoaded extends ProductListState {
       isLoadingMore: isLoadingMore ?? this.isLoadingMore,
       loadMoreError:
           clearLoadMoreError ? null : (loadMoreError ?? this.loadMoreError),
+      refreshError:
+          clearRefreshError ? null : (refreshError ?? this.refreshError),
     );
   }
 
   @override
-  List<Object?> get props => [products, total, isLoadingMore, loadMoreError];
+  List<Object?> get props => [
+        products,
+        total,
+        isLoadingMore,
+        loadMoreError,
+        refreshError,
+      ];
 }
 
 class ProductListEmpty extends ProductListState {

@@ -15,10 +15,13 @@ class ProductDetailCubit extends Cubit<ProductDetailState> {
 
     try {
       final product = await _repository.getProduct(id);
+      if (isClosed) return;
       emit(ProductDetailLoaded(product));
     } on Failure catch (e) {
+      if (isClosed) return;
       emit(ProductDetailError(e.message));
     } catch (_) {
+      if (isClosed) return;
       emit(const ProductDetailError('An unexpected error occurred.'));
     }
   }

@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:product_explorer/core/di/injection.dart';
 import 'package:product_explorer/features/products/presentation/cubit/product_list_cubit.dart';
 import 'package:product_explorer/features/products/presentation/cubit/product_list_state.dart';
+import 'package:product_explorer/features/products/presentation/pages/product_detail_page.dart';
 import 'package:product_explorer/features/products/presentation/widgets/empty_view.dart';
 import 'package:product_explorer/features/products/presentation/widgets/error_view.dart';
 import 'package:product_explorer/features/products/presentation/widgets/loading_view.dart';
@@ -80,15 +81,23 @@ class _ProductListViewState extends State<_ProductListView> {
         ],
       ),
       body: BlocConsumer<ProductListCubit, ProductListState>(
-        listenWhen: (previous, current) =>
-            current is ProductListLoaded &&
-            current.loadMoreError != null &&
-            (previous is! ProductListLoaded ||
-                previous.loadMoreError != current.loadMoreError),
+        listenWhen: (previous, current) {
+          if (current is! ProductListLoaded) return false;
+          final prevLoadMore =
+              previous is ProductListLoaded ? previous.loadMoreError : null;
+          final prevRefresh =
+              previous is ProductListLoaded ? previous.refreshError : null;
+          return (current.loadMoreError != null &&
+                  current.loadMoreError != prevLoadMore) ||
+              (current.refreshError != null &&
+                  current.refreshError != prevRefresh);
+        },
         listener: (context, state) {
-          if (state is ProductListLoaded && state.loadMoreError != null) {
+          if (state is! ProductListLoaded) return;
+          final message = state.refreshError ?? state.loadMoreError;
+          if (message != null) {
             ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(content: Text(state.loadMoreError!)),
+              SnackBar(content: Text(message)),
             );
           }
         },
@@ -118,7 +127,18 @@ class _ProductListViewState extends State<_ProductListView> {
                         child: Center(child: CircularProgressIndicator()),
                       );
                     }
-                    return ProductCard(product: products[index]);
+                    return ProductCard(
+                      product: products[index],
+                      onTap: () {
+                        Navigator.of(context).push(
+                          MaterialPageRoute<void>(
+                            builder: (_) => ProductDetailPage(
+                              productId: products[index].id,
+                            ),
+                          ),
+                        );
+                      },
+                    );
                   },
                 ),
               ),

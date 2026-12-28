@@ -18,9 +18,6 @@ class ProductCard extends StatelessWidget {
     final colorScheme = theme.colorScheme;
     final textTheme = theme.textTheme;
     final hasDiscount = product.discountPercentage >= 1;
-    final originalPrice = hasDiscount
-        ? product.price / (1 - product.discountPercentage / 100)
-        : null;
 
     return Card(
       clipBehavior: Clip.antiAlias,
@@ -42,27 +39,36 @@ class ProductCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 8,
-                            vertical: 2,
-                          ),
-                          decoration: BoxDecoration(
-                            color: colorScheme.secondaryContainer,
-                            borderRadius: BorderRadius.circular(6),
-                          ),
-                          child: Text(
-                            product.category.toUpperCase(),
-                            style: textTheme.labelSmall?.copyWith(
-                              color: colorScheme.onSecondaryContainer,
-                              fontWeight: FontWeight.w600,
-                              letterSpacing: 0.4,
+                        Flexible(
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 8,
+                              vertical: 2,
+                            ),
+                            decoration: BoxDecoration(
+                              color: colorScheme.secondaryContainer,
+                              borderRadius: BorderRadius.circular(6),
+                            ),
+                            child: Text(
+                              product.category.toUpperCase(),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: textTheme.labelSmall?.copyWith(
+                                color: colorScheme.onSecondaryContainer,
+                                fontWeight: FontWeight.w600,
+                                letterSpacing: 0.4,
+                              ),
                             ),
                           ),
                         ),
-                        const Spacer(),
-                        _AvailabilityBadge(status: product.availabilityStatus),
+                        const SizedBox(width: 8),
+                        Flexible(
+                          child: _AvailabilityBadge(
+                            status: product.availabilityStatus,
+                          ),
+                        ),
                       ],
                     ),
                     const SizedBox(height: 8),
@@ -97,16 +103,6 @@ class ProductCard extends StatelessWidget {
                             fontWeight: FontWeight.bold,
                           ),
                         ),
-                        if (originalPrice != null) ...[
-                          const SizedBox(width: 6),
-                          Text(
-                            '\$${originalPrice.toStringAsFixed(2)}',
-                            style: textTheme.bodySmall?.copyWith(
-                              color: colorScheme.onSurfaceVariant,
-                              decoration: TextDecoration.lineThrough,
-                            ),
-                          ),
-                        ],
                         const Spacer(),
                         Container(
                           padding: const EdgeInsets.symmetric(
@@ -239,10 +235,14 @@ class _AvailabilityBadge extends StatelessWidget {
           ),
         ),
         const SizedBox(width: 5),
-        Text(
-          status,
-          style: textTheme.labelSmall?.copyWith(
-            color: colorScheme.onSurfaceVariant,
+        Flexible(
+          child: Text(
+            status,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: textTheme.labelSmall?.copyWith(
+              color: colorScheme.onSurfaceVariant,
+            ),
           ),
         ),
       ],

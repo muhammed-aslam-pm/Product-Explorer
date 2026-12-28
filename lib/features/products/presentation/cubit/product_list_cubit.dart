@@ -13,15 +13,20 @@ class ProductListCubit extends Cubit<ProductListState> {
 
   Future<void> loadProducts() => _fetchInitial();
 
-  Future<void> refresh() => _fetchInitial();
-
-  Future<void> _fetchInitial() async {
+  Future<void> refresh() async {
+    final current = state;
+    if (current is! ProductListLoaded) {
+      await _fetchInitial();
+      return;
+    }
     if (_isFetching) return;
+
     _isFetching = true;
-    emit(const ProductListLoading());
+    emit(current.copyWith(clearRefreshError: true, clearLoadMoreError: true));
 
     try {
       final result = await _repository.getProducts(limit: _pageSize, skip: 0);
+      if (isClosed) return;
       if (result.products.isEmpty) {
         emit(const ProductListEmpty());
       } else {
@@ -31,8 +36,37 @@ class ProductListCubit extends Cubit<ProductListState> {
         ));
       }
     } on Failure catch (e) {
+      if (isClosed) return;
+      emit(current.copyWith(refreshError: e.message));
+    } catch (_) {
+      if (isClosed) return;
+      emit(current.copyWith(refreshError: 'An unexpected error occurred.'));
+    } finally {
+      _isFetching = false;
+    }
+  }
+
+  Future<void> _fetchInitial() async {
+    if (_isFetching) return;
+    _isFetching = true;
+    emit(const ProductListLoading());
+
+    try {
+      final result = await _repository.getProducts(limit: _pageSize, skip: 0);
+      if (isClosed) return;
+      if (result.products.isEmpty) {
+        emit(const ProductListEmpty());
+      } else {
+        emit(ProductListLoaded(
+          products: result.products,
+          total: result.total,
+        ));
+      }
+    } on Failure catch (e) {
+      if (isClosed) return;
       emit(ProductListError(e.message));
     } catch (_) {
+      if (isClosed) return;
       emit(const ProductListError('An unexpected error occurred.'));
     } finally {
       _isFetching = false;
@@ -52,16 +86,19 @@ class ProductListCubit extends Cubit<ProductListState> {
         limit: _pageSize,
         skip: current.products.length,
       );
+      if (isClosed) return;
       emit(ProductListLoaded(
         products: [...current.products, ...result.products],
         total: result.total,
       ));
     } on Failure catch (e) {
+      if (isClosed) return;
       emit(current.copyWith(
         isLoadingMore: false,
         loadMoreError: e.message,
       ));
     } catch (_) {
+      if (isClosed) return;
       emit(current.copyWith(
         isLoadingMore: false,
         loadMoreError: 'Failed to load more products.',
