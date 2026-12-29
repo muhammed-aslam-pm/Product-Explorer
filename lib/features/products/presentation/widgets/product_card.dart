@@ -45,12 +45,12 @@ class ProductCard extends StatelessWidget {
                         Flexible(
                           child: Container(
                             padding: const EdgeInsets.symmetric(
-                              horizontal: 8,
-                              vertical: 2,
+                              horizontal: 9,
+                              vertical: 3,
                             ),
                             decoration: BoxDecoration(
                               color: colorScheme.secondaryContainer,
-                              borderRadius: BorderRadius.circular(6),
+                              borderRadius: BorderRadius.circular(10),
                             ),
                             child: Text(
                               product.category.toUpperCase(),
@@ -58,7 +58,7 @@ class ProductCard extends StatelessWidget {
                               overflow: TextOverflow.ellipsis,
                               style: textTheme.labelSmall?.copyWith(
                                 color: colorScheme.onSecondaryContainer,
-                                fontWeight: FontWeight.w600,
+                                fontWeight: FontWeight.w700,
                                 letterSpacing: 0.4,
                               ),
                             ),
@@ -76,14 +76,14 @@ class ProductCard extends StatelessWidget {
                     Text(
                       product.title,
                       style: textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.w600,
+                        fontWeight: FontWeight.w700,
                         height: 1.2,
                       ),
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                     ),
                     if (product.brand != null) ...[
-                      const SizedBox(height: 4),
+                      const SizedBox(height: 3),
                       Text(
                         product.brand!,
                         style: textTheme.bodySmall?.copyWith(
@@ -101,19 +101,18 @@ class ProductCard extends StatelessWidget {
                           '\$${product.price.toStringAsFixed(2)}',
                           style: textTheme.titleMedium?.copyWith(
                             color: colorScheme.primary,
-                            fontWeight: FontWeight.bold,
+                            fontWeight: FontWeight.w800,
                           ),
                         ),
                         const Spacer(),
                         Container(
                           padding: const EdgeInsets.symmetric(
-                            horizontal: 8,
-                            vertical: 3,
+                            horizontal: 9,
+                            vertical: 4,
                           ),
                           decoration: BoxDecoration(
-                            color: colorScheme.surfaceContainerHighest
-                                .withValues(alpha: 0.7),
-                            borderRadius: BorderRadius.circular(8),
+                            color: colorScheme.secondaryContainer,
+                            borderRadius: BorderRadius.circular(12),
                           ),
                           child: Row(
                             mainAxisSize: MainAxisSize.min,
@@ -121,13 +120,14 @@ class ProductCard extends StatelessWidget {
                               Icon(
                                 Icons.star_rounded,
                                 size: 15,
-                                color: colorScheme.tertiary,
+                                color: colorScheme.primary,
                               ),
-                              const SizedBox(width: 3),
+                              const SizedBox(width: 4),
                               Text(
                                 product.rating.toStringAsFixed(1),
                                 style: textTheme.labelMedium?.copyWith(
-                                  fontWeight: FontWeight.w600,
+                                  color: colorScheme.onSecondaryContainer,
+                                  fontWeight: FontWeight.w700,
                                 ),
                               ),
                             ],
@@ -163,20 +163,20 @@ class _ProductThumbnail extends StatelessWidget {
     return Stack(
       children: [
         ClipRRect(
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(14),
           child: Container(
-            width: 104,
-            height: 104,
-            color: colorScheme.surfaceContainerHighest.withValues(alpha: 0.5),
+            width: 108,
+            height: 108,
+            color: colorScheme.secondaryContainer.withValues(alpha: 0.45),
             child: CachedNetworkImage(
               imageUrl: imageUrl,
-              width: 104,
-              height: 104,
+              width: 108,
+              height: 108,
               fit: BoxFit.cover,
               placeholder: (_, _) => const ShimmerBox(
-                width: 104,
-                height: 104,
-                borderRadius: 12,
+                width: 108,
+                height: 108,
+                borderRadius: 14,
               ),
               errorWidget: (_, _, _) => Icon(
                 Icons.image_not_supported_outlined,
@@ -190,10 +190,10 @@ class _ProductThumbnail extends StatelessWidget {
             top: 6,
             left: 6,
             child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+              padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
               decoration: BoxDecoration(
                 color: colorScheme.errorContainer,
-                borderRadius: BorderRadius.circular(6),
+                borderRadius: BorderRadius.circular(10),
               ),
               child: Text(
                 '-${discountPercentage!.round()}%',
@@ -241,6 +241,7 @@ class _AvailabilityBadge extends StatelessWidget {
             overflow: TextOverflow.ellipsis,
             style: textTheme.labelSmall?.copyWith(
               color: colorScheme.onSurfaceVariant,
+              fontWeight: FontWeight.w500,
             ),
           ),
         ),

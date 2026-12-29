@@ -67,12 +67,17 @@ class _ProductListViewState extends State<_ProductListView> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Product Explorer'),
+        title: Text(
+          'Product Explorer',
+          style: textTheme.headlineSmall?.copyWith(
+            fontWeight: FontWeight.w800,
+          ),
+        ),
       ),
       body: Column(
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+            padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
             child: ValueListenableBuilder<TextEditingValue>(
               valueListenable: _searchController,
               builder: (context, value, _) {
@@ -149,41 +154,47 @@ class _ProductListViewState extends State<_ProductListView> {
                     Column(
                       children: [
                         if (isFromCache)
-                          Material(
-                            color: colorScheme.tertiaryContainer,
-                            child: Padding(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 16,
-                                vertical: 4,
-                              ),
-                              child: Row(
-                                children: [
-                                  Icon(
-                                    Icons.cloud_off_rounded,
-                                    size: 18,
-                                    color: colorScheme.onTertiaryContainer,
-                                  ),
-                                  const SizedBox(width: 8),
-                                  Expanded(
-                                    child: Text(
-                                      'Offline mode — showing cached products',
-                                      style: textTheme.labelMedium?.copyWith(
-                                        color: colorScheme.onTertiaryContainer,
+                          Padding(
+                            padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+                            child: Material(
+                              color: colorScheme.secondaryContainer,
+                              borderRadius: BorderRadius.circular(14),
+                              child: Padding(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 14,
+                                  vertical: 6,
+                                ),
+                                child: Row(
+                                  children: [
+                                    Icon(
+                                      Icons.cloud_off_rounded,
+                                      size: 18,
+                                      color: colorScheme.onSecondaryContainer,
+                                    ),
+                                    const SizedBox(width: 8),
+                                    Expanded(
+                                      child: Text(
+                                        'Offline mode — showing cached products',
+                                        style: textTheme.labelMedium?.copyWith(
+                                          color:
+                                              colorScheme.onSecondaryContainer,
+                                          fontWeight: FontWeight.w600,
+                                        ),
                                       ),
                                     ),
-                                  ),
-                                  TextButton(
-                                    onPressed: () => context
-                                        .read<ProductListCubit>()
-                                        .loadProducts(),
-                                    style: TextButton.styleFrom(
-                                      foregroundColor:
-                                          colorScheme.onTertiaryContainer,
-                                      visualDensity: VisualDensity.compact,
+                                    TextButton(
+                                      onPressed: () => context
+                                          .read<ProductListCubit>()
+                                          .loadProducts(),
+                                      style: TextButton.styleFrom(
+                                        foregroundColor:
+                                            colorScheme.onSecondaryContainer,
+                                        visualDensity: VisualDensity.compact,
+                                      ),
+                                      child: const Text('Retry'),
                                     ),
-                                    child: const Text('Retry'),
-                                  ),
-                                ],
+                                  ],
+                                ),
                               ),
                             ),
                           ),

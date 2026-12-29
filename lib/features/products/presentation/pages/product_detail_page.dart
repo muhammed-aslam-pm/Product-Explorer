@@ -31,8 +31,15 @@ class _ProductDetailView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+
     return Scaffold(
-      appBar: AppBar(title: const Text('Product Details')),
+      appBar: AppBar(
+        title: Text(
+          'Product Details',
+          style: textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700),
+        ),
+      ),
       body: BlocBuilder<ProductDetailCubit, ProductDetailState>(
         builder: (context, state) {
           return switch (state) {
@@ -70,10 +77,7 @@ class _ProductDetailContent extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          _ImageGallery(
-            productId: product.id,
-            images: images,
-          ),
+          _ImageGallery(images: images),
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
             child: Column(
@@ -90,7 +94,7 @@ class _ProductDetailContent extends StatelessWidget {
                         ),
                         decoration: BoxDecoration(
                           color: colorScheme.secondaryContainer,
-                          borderRadius: BorderRadius.circular(8),
+                          borderRadius: BorderRadius.circular(10),
                         ),
                         child: Text(
                           product.category.toUpperCase(),
@@ -98,7 +102,7 @@ class _ProductDetailContent extends StatelessWidget {
                           overflow: TextOverflow.ellipsis,
                           style: textTheme.labelSmall?.copyWith(
                             color: colorScheme.onSecondaryContainer,
-                            fontWeight: FontWeight.w600,
+                            fontWeight: FontWeight.w700,
                             letterSpacing: 0.5,
                           ),
                         ),
@@ -106,13 +110,37 @@ class _ProductDetailContent extends StatelessWidget {
                     ),
                     const SizedBox(width: 8),
                     Flexible(
-                      child: Text(
-                        '${product.availabilityStatus} (${product.stock} in stock)',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        textAlign: TextAlign.end,
-                        style: textTheme.labelMedium?.copyWith(
-                          color: colorScheme.onSurfaceVariant,
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 4,
+                        ),
+                        decoration: BoxDecoration(
+                          color: colorScheme.surface,
+                          borderRadius: BorderRadius.circular(10),
+                          border: Border.all(color: colorScheme.outlineVariant),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(
+                              Icons.inventory_2_outlined,
+                              size: 14,
+                              color: colorScheme.primary,
+                            ),
+                            const SizedBox(width: 5),
+                            Flexible(
+                              child: Text(
+                                '${product.availabilityStatus} (${product.stock} in stock)',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: textTheme.labelSmall?.copyWith(
+                                  color: colorScheme.onSurface,
+                                  fontWeight: FontWeight.w500,
+                                ),
+                              ),
+                            ),
+                          ],
                         ),
                       ),
                     ),
@@ -122,7 +150,7 @@ class _ProductDetailContent extends StatelessWidget {
                 Text(
                   product.title,
                   style: textTheme.headlineSmall?.copyWith(
-                    fontWeight: FontWeight.bold,
+                    fontWeight: FontWeight.w800,
                   ),
                 ),
                 if (product.brand != null) ...[
@@ -134,7 +162,7 @@ class _ProductDetailContent extends StatelessWidget {
                     ),
                   ),
                 ],
-                const SizedBox(height: 16),
+                const SizedBox(height: 14),
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
@@ -142,19 +170,19 @@ class _ProductDetailContent extends StatelessWidget {
                       '\$${product.price.toStringAsFixed(2)}',
                       style: textTheme.headlineSmall?.copyWith(
                         color: colorScheme.primary,
-                        fontWeight: FontWeight.bold,
+                        fontWeight: FontWeight.w800,
                       ),
                     ),
                     if (hasDiscount) ...[
-                      const SizedBox(width: 8),
+                      const SizedBox(width: 10),
                       Container(
                         padding: const EdgeInsets.symmetric(
-                          horizontal: 8,
-                          vertical: 2,
+                          horizontal: 9,
+                          vertical: 3,
                         ),
                         decoration: BoxDecoration(
                           color: colorScheme.errorContainer,
-                          borderRadius: BorderRadius.circular(6),
+                          borderRadius: BorderRadius.circular(10),
                         ),
                         child: Text(
                           '-${product.discountPercentage.toStringAsFixed(0)}%',
@@ -169,26 +197,26 @@ class _ProductDetailContent extends StatelessWidget {
                     Container(
                       padding: const EdgeInsets.symmetric(
                         horizontal: 10,
-                        vertical: 4,
+                        vertical: 5,
                       ),
                       decoration: BoxDecoration(
-                        color: colorScheme.surfaceContainerHighest
-                            .withValues(alpha: 0.7),
-                        borderRadius: BorderRadius.circular(10),
+                        color: colorScheme.secondaryContainer,
+                        borderRadius: BorderRadius.circular(12),
                       ),
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           Icon(
                             Icons.star_rounded,
-                            size: 18,
-                            color: colorScheme.tertiary,
+                            size: 17,
+                            color: colorScheme.primary,
                           ),
                           const SizedBox(width: 4),
                           Text(
                             product.rating.toStringAsFixed(1),
                             style: textTheme.labelLarge?.copyWith(
-                              fontWeight: FontWeight.w600,
+                              color: colorScheme.onSecondaryContainer,
+                              fontWeight: FontWeight.w700,
                             ),
                           ),
                         ],
@@ -200,7 +228,7 @@ class _ProductDetailContent extends StatelessWidget {
                 Text(
                   'Description',
                   style: textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.w600,
+                    fontWeight: FontWeight.w700,
                   ),
                 ),
                 const SizedBox(height: 8),
@@ -212,27 +240,49 @@ class _ProductDetailContent extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 20),
-                Card(
-                  child: Padding(
-                    padding: const EdgeInsets.all(14),
-                    child: Column(
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 16,
+                  ),
+                  decoration: BoxDecoration(
+                    color: colorScheme.secondaryContainer.withValues(alpha: 0.5),
+                    borderRadius: BorderRadius.circular(16),
+                  ),
+                  child: IntrinsicHeight(
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        _InfoRow(
-                          icon: Icons.verified_user_outlined,
-                          label: 'Warranty',
-                          value: product.warrantyInformation,
+                        Expanded(
+                          child: _PolicyColumn(
+                            icon: Icons.verified_user_outlined,
+                            label: 'Warranty',
+                            value: product.warrantyInformation,
+                          ),
                         ),
-                        const Divider(height: 20),
-                        _InfoRow(
-                          icon: Icons.local_shipping_outlined,
-                          label: 'Shipping',
-                          value: product.shippingInformation,
+                        VerticalDivider(
+                          width: 16,
+                          thickness: 1,
+                          color: colorScheme.outlineVariant,
                         ),
-                        const Divider(height: 20),
-                        _InfoRow(
-                          icon: Icons.assignment_return_outlined,
-                          label: 'Return Policy',
-                          value: product.returnPolicy,
+                        Expanded(
+                          child: _PolicyColumn(
+                            icon: Icons.local_shipping_outlined,
+                            label: 'Shipping',
+                            value: product.shippingInformation,
+                          ),
+                        ),
+                        VerticalDivider(
+                          width: 16,
+                          thickness: 1,
+                          color: colorScheme.outlineVariant,
+                        ),
+                        Expanded(
+                          child: _PolicyColumn(
+                            icon: Icons.assignment_return_outlined,
+                            label: 'Return Policy',
+                            value: product.returnPolicy,
+                          ),
                         ),
                       ],
                     ),
@@ -242,7 +292,7 @@ class _ProductDetailContent extends StatelessWidget {
                 Text(
                   'Reviews (${product.reviews.length})',
                   style: textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.w600,
+                    fontWeight: FontWeight.w700,
                   ),
                 ),
                 const SizedBox(height: 12),
@@ -291,32 +341,38 @@ class _DetailLoadingView extends StatelessWidget {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    ShimmerBox(width: 90, height: 22, borderRadius: 8),
-                    ShimmerBox(width: 110, height: 18, borderRadius: 6),
+                    ShimmerBox(width: 90, height: 24, borderRadius: 10),
+                    ShimmerBox(width: 130, height: 24, borderRadius: 10),
                   ],
                 ),
                 SizedBox(height: 14),
-                ShimmerBox(height: 26, borderRadius: 8),
+                ShimmerBox(height: 28, borderRadius: 8),
                 SizedBox(height: 8),
-                ShimmerBox(width: 140, height: 18, borderRadius: 6),
-                SizedBox(height: 18),
+                ShimmerBox(width: 140, height: 18, borderRadius: 7),
+                SizedBox(height: 16),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     ShimmerBox(width: 100, height: 28, borderRadius: 8),
-                    ShimmerBox(width: 64, height: 28, borderRadius: 10),
+                    ShimmerBox(width: 64, height: 28, borderRadius: 12),
                   ],
                 ),
                 SizedBox(height: 24),
-                ShimmerBox(width: 110, height: 20, borderRadius: 6),
+                ShimmerBox(width: 110, height: 20, borderRadius: 7),
                 SizedBox(height: 10),
-                ShimmerBox(height: 14, borderRadius: 6),
+                ShimmerBox(height: 14, borderRadius: 7),
                 SizedBox(height: 8),
-                ShimmerBox(height: 14, borderRadius: 6),
+                ShimmerBox(height: 14, borderRadius: 7),
                 SizedBox(height: 8),
-                ShimmerBox(width: 220, height: 14, borderRadius: 6),
+                ShimmerBox(width: 220, height: 14, borderRadius: 7),
                 SizedBox(height: 24),
-                ShimmerBox(height: 150, borderRadius: 16),
+                ShimmerBox(height: 104, borderRadius: 16),
+                SizedBox(height: 24),
+                ShimmerBox(width: 110, height: 20, borderRadius: 7),
+                SizedBox(height: 12),
+                ShimmerBox(height: 84, borderRadius: 20),
+                SizedBox(height: 10),
+                ShimmerBox(height: 84, borderRadius: 20),
               ],
             ),
           ),
@@ -327,12 +383,8 @@ class _DetailLoadingView extends StatelessWidget {
 }
 
 class _ImageGallery extends StatefulWidget {
-  const _ImageGallery({
-    required this.productId,
-    required this.images,
-  });
+  const _ImageGallery({required this.images});
 
-  final int productId;
   final List<String> images;
 
   @override
@@ -351,47 +403,46 @@ class _ImageGalleryState extends State<_ImageGallery> {
 
   @override
   Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
 
     return Column(
       children: [
-        SizedBox(
+        Container(
           height: 300,
           width: double.infinity,
-          child: Container(
-            color: colorScheme.surfaceContainerHighest.withValues(alpha: 0.4),
-            child: PageView.builder(
-              controller: _pageController,
-              itemCount: widget.images.length,
-              onPageChanged: (index) => setState(() => _currentPage = index),
-              itemBuilder: (_, index) {
-                final image = CachedNetworkImage(
-                  imageUrl: widget.images[index],
-                  fit: BoxFit.contain,
-                  fadeInDuration: Duration.zero,
-                  placeholder: (_, _) => const ShimmerBox(
-                    height: 300,
-                    borderRadius: 0,
-                  ),
-                  errorWidget: (_, _, _) => Icon(
-                    Icons.image_not_supported_outlined,
-                    size: 48,
-                    color: colorScheme.onSurfaceVariant,
-                  ),
-                );
-                if (index == 0) {
-                  return Hero(
-                    tag: 'product-image-${widget.productId}',
-                    child: image,
-                  );
-                }
-                return image;
-              },
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [
+                colorScheme.secondaryContainer.withValues(alpha: 0.45),
+                theme.scaffoldBackgroundColor,
+              ],
+            ),
+          ),
+          child: PageView.builder(
+            controller: _pageController,
+            itemCount: widget.images.length,
+            onPageChanged: (index) => setState(() => _currentPage = index),
+            itemBuilder: (_, index) => CachedNetworkImage(
+              imageUrl: widget.images[index],
+              fit: BoxFit.contain,
+              fadeInDuration: Duration.zero,
+              placeholder: (_, _) => const ShimmerBox(
+                height: 300,
+                borderRadius: 0,
+              ),
+              errorWidget: (_, _, _) => Icon(
+                Icons.image_not_supported_outlined,
+                size: 48,
+                color: colorScheme.onSurfaceVariant,
+              ),
             ),
           ),
         ),
         if (widget.images.length > 1) ...[
-          const SizedBox(height: 10),
+          const SizedBox(height: 8),
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: List.generate(
@@ -419,8 +470,8 @@ class _ImageGalleryState extends State<_ImageGallery> {
   }
 }
 
-class _InfoRow extends StatelessWidget {
-  const _InfoRow({
+class _PolicyColumn extends StatelessWidget {
+  const _PolicyColumn({
     required this.icon,
     required this.label,
     required this.value,
@@ -435,28 +486,26 @@ class _InfoRow extends StatelessWidget {
     final colorScheme = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
 
-    return Row(
+    return Column(
+      mainAxisSize: MainAxisSize.min,
       children: [
-        Icon(icon, size: 20, color: colorScheme.primary),
-        const SizedBox(width: 12),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                label,
-                style: textTheme.labelMedium?.copyWith(
-                  color: colorScheme.onSurfaceVariant,
-                ),
-              ),
-              const SizedBox(height: 2),
-              Text(
-                value,
-                style: textTheme.bodyMedium?.copyWith(
-                  fontWeight: FontWeight.w500,
-                ),
-              ),
-            ],
+        Icon(icon, size: 22, color: colorScheme.primary),
+        const SizedBox(height: 6),
+        Text(
+          label,
+          textAlign: TextAlign.center,
+          style: textTheme.labelMedium?.copyWith(
+            color: colorScheme.onSurfaceVariant,
+          ),
+        ),
+        const SizedBox(height: 2),
+        Text(
+          value,
+          textAlign: TextAlign.center,
+          maxLines: 2,
+          overflow: TextOverflow.ellipsis,
+          style: textTheme.labelSmall?.copyWith(
+            fontWeight: FontWeight.w700,
           ),
         ),
       ],
@@ -469,6 +518,13 @@ class _ReviewCard extends StatelessWidget {
 
   final Review review;
 
+  String _initials(String name) {
+    final parts = name.trim().split(RegExp(r'\s+'));
+    if (parts.isEmpty || parts.first.isEmpty) return '?';
+    if (parts.length == 1) return parts.first[0].toUpperCase();
+    return '${parts.first[0]}${parts.last[0]}'.toUpperCase();
+  }
+
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
@@ -478,44 +534,63 @@ class _ReviewCard extends StatelessWidget {
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(14),
-        child: Column(
+        child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    review.reviewerName,
-                    style: textTheme.titleSmall?.copyWith(
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                ),
-                Text(
-                  formattedDate,
-                  style: textTheme.bodySmall?.copyWith(
-                    color: colorScheme.onSurfaceVariant,
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 4),
-            Row(
-              children: List.generate(
-                5,
-                (index) => Icon(
-                  index < review.rating
-                      ? Icons.star_rounded
-                      : Icons.star_border_rounded,
-                  size: 16,
-                  color: colorScheme.tertiary,
+            CircleAvatar(
+              radius: 20,
+              backgroundColor: colorScheme.secondaryContainer,
+              child: Text(
+                _initials(review.reviewerName),
+                style: textTheme.labelLarge?.copyWith(
+                  color: colorScheme.onSecondaryContainer,
+                  fontWeight: FontWeight.w700,
                 ),
               ),
             ),
-            const SizedBox(height: 8),
-            Text(
-              review.comment,
-              style: textTheme.bodyMedium,
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          review.reviewerName,
+                          style: textTheme.titleSmall?.copyWith(
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ),
+                      Text(
+                        formattedDate,
+                        style: textTheme.bodySmall?.copyWith(
+                          color: colorScheme.onSurfaceVariant,
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 4),
+                  Row(
+                    children: List.generate(
+                      5,
+                      (index) => Icon(
+                        index < review.rating
+                            ? Icons.star_rounded
+                            : Icons.star_border_rounded,
+                        size: 16,
+                        color: colorScheme.primary,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 6),
+                  Text(
+                    review.comment,
+                    style: textTheme.bodyMedium,
+                  ),
+                ],
+              ),
             ),
           ],
         ),

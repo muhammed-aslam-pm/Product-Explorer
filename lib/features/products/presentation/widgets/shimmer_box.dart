@@ -5,7 +5,7 @@ class ShimmerBox extends StatefulWidget {
     super.key,
     this.width,
     required this.height,
-    this.borderRadius = 8,
+    this.borderRadius = 12,
   });
 
   final double? width;
@@ -38,10 +38,8 @@ class _ShimmerBoxState extends State<ShimmerBox>
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
-    final baseColor = colorScheme.surfaceContainerHighest.withValues(alpha: 0.55);
-    final highlightColor = colorScheme.surfaceContainerLowest.withValues(
-      alpha: 0.9,
-    );
+    final baseColor = colorScheme.surfaceContainerHighest.withValues(alpha: 0.75);
+    final highlightColor = colorScheme.secondaryContainer.withValues(alpha: 0.6);
 
     return AnimatedBuilder(
       animation: _controller,
