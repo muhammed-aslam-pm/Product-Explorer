@@ -1,38 +1,49 @@
 # Product Explorer
 
-A Flutter application for browsing products from the [DummyJSON Products API](https://dummyjson.com/docs/products), built with Material 3, `flutter_bloc` (Cubit), `dio`, `get_it`, `equatable`, and `hive_ce` for offline caching.
+Flutter app for browsing and searching products from the [DummyJSON Products API](https://dummyjson.com/docs/products), with local offline caching via Hive.
 
-## Features
+## Screenshots
 
-- **Product List**: Paginated list (20 items per page) with pull-to-refresh, near-bottom infinite scroll, and Material 3 product cards.
-- **Product Details**: Image gallery with page indicator, pricing & discount badge, rating, stock status, conditional brand, warranty, shipping, return policy, and customer reviews.
-- **Offline Support**: Caches fetched products locally with `hive_ce` and displays an offline banner when serving cached data on `NetworkFailure`.
-- **State Handling**: Dedicated loading (skeleton placeholders), empty, and error states with retry actions.
+| Product List | Product Details |
+| --- | --- |
+| <img src="screenshots/product_list.jpg" width="280" alt="Product List" /> | <img src="screenshots/product_detail.jpg" width="280" alt="Product Details" /> |
 
-## Architecture
+## Setup
 
-Feature-first layout under `lib/`:
+Prerequisites: Flutter SDK (`>=3.12.2` Dart SDK) and an Android/iOS emulator, connected device, or desktop target.
 
-- `core/`: Material 3 `AppTheme`, `DioClient` with timeouts, `Failure` types, and `get_it` dependency injection.
-- `features/products/data/`: `ProductModel`, `ReviewModel`, `ProductRemoteDataSource`, `ProductLocalDataSource`, and `ProductRepositoryImpl`.
-- `features/products/domain/`: `Product` and `Review` entities, and `ProductRepository` interface.
-- `features/products/presentation/`: `ProductListCubit`, `ProductDetailCubit`, pages, and reusable widgets.
+1. Install dependencies:
+   ```bash
+   flutter pub get
+   ```
+2. Run the app:
+   ```bash
+   flutter run
+   ```
+3. Build an Android APK:
+   ```bash
+   flutter build apk --release
+   ```
 
-## Getting Started
+## Tests & Static Analysis
 
-```bash
-flutter pub get
-flutter run
-```
-
-## Verification
+All tests use `mocktail` and `bloc_test` and run without network access.
 
 ```bash
 flutter analyze
 flutter test
-flutter build apk --release
 ```
 
-## Screenshots
+## Architecture
 
-> Add device screenshots in `screenshots/` (e.g., `screenshots/product_list.png`, `screenshots/product_detail.png`, `screenshots/offline_mode.png`) after running on a device or emulator.
+The project uses a feature-first layout under `lib/`:
+
+- `core/`
+  - `di/injection.dart`: `get_it` registrations (`Dio`, data sources, repository, cubits).
+  - `network/dio_client.dart`: `Dio` instance configured for `https://dummyjson.com` with 10s timeouts.
+  - `error/failure.dart`: `Failure` types (`NetworkFailure`, `ServerFailure`, `UnexpectedFailure`).
+  - `theme/app_theme.dart`: Material 3 light and dark themes.
+- `features/products/`
+  - `domain/`: `Product` and `Review` entities (`equatable`) and the `ProductRepository` interface.
+  - `data/`: `ProductModel`/`ReviewModel` JSON serialization, `ProductRemoteDataSource` (`/products`, `/products/search`, `/products/{id}`), `ProductLocalDataSource` (`hive_ce` JSON cache keyed by product ID), and `ProductRepositoryImpl`. On `NetworkFailure`, the repository falls back to cached data for the first page and product detail views while keeping pagination errors intact.
+  - `presentation/`: `ProductListCubit` (initial load, debounced search, pagination, refresh) and `ProductDetailCubit`, along with pages and reusable widgets (`ProductCard`, `LoadingView`, `EmptyView`, `ErrorView`, `ShimmerBox`).
