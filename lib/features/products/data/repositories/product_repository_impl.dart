@@ -19,10 +19,14 @@ class ProductRepositoryImpl implements ProductRepository {
       getProducts({
     int limit = 20,
     int skip = 0,
+    String? query,
   }) async {
     try {
-      final result =
-          await _remoteDataSource.getProducts(limit: limit, skip: skip);
+      final result = await _remoteDataSource.getProducts(
+        limit: limit,
+        skip: skip,
+        query: query,
+      );
       await _safeCacheProducts(result.products);
       return (
         products: result.products,
@@ -34,9 +38,10 @@ class ProductRepositoryImpl implements ProductRepository {
       if (failure is NetworkFailure && skip == 0) {
         final cached = _safeGetCachedProducts();
         if (cached.isNotEmpty) {
+          final filtered = _filterCachedProducts(cached, query);
           return (
-            products: cached,
-            total: cached.length,
+            products: filtered,
+            total: filtered.length,
             isFromCache: true,
           );
         }
@@ -45,6 +50,19 @@ class ProductRepositoryImpl implements ProductRepository {
     } catch (_) {
       throw const UnexpectedFailure();
     }
+  }
+
+  List<ProductModel> _filterCachedProducts(
+    List<ProductModel> cached,
+    String? query,
+  ) {
+    final trimmed = query?.trim().toLowerCase();
+    if (trimmed == null || trimmed.isEmpty) return cached;
+    return cached.where((product) {
+      return product.title.toLowerCase().contains(trimmed) ||
+          product.category.toLowerCase().contains(trimmed) ||
+          (product.brand?.toLowerCase().contains(trimmed) ?? false);
+    }).toList();
   }
 
   @override

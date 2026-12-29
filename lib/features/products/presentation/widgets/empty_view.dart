@@ -4,10 +4,12 @@ class EmptyView extends StatelessWidget {
   const EmptyView({
     super.key,
     this.message = 'No products found.',
+    this.actionLabel = 'Refresh',
     this.onRefresh,
   });
 
   final String message;
+  final String actionLabel;
   final VoidCallback? onRefresh;
 
   @override
@@ -53,7 +55,7 @@ class EmptyView extends StatelessWidget {
               FilledButton.tonalIcon(
                 onPressed: onRefresh,
                 icon: const Icon(Icons.refresh),
-                label: const Text('Refresh'),
+                label: Text(actionLabel),
               ),
             ],
           ],

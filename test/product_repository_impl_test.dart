@@ -68,6 +68,39 @@ void main() {
       verify(() => local.cacheProducts([sampleProduct])).called(1);
     });
 
+    test('filters cached products on NetworkFailure when query is provided',
+        () async {
+      const otherProduct = ProductModel(
+        id: 2,
+        title: 'Laptop',
+        description: 'Desc',
+        category: 'laptops',
+        price: 999.0,
+        discountPercentage: 0,
+        rating: 4.8,
+        stock: 3,
+        brand: 'Tech',
+        availabilityStatus: 'In Stock',
+        warrantyInformation: '1 year',
+        shippingInformation: 'Ships tomorrow',
+        returnPolicy: '30 days',
+        reviews: [],
+        thumbnail: 'https://example.com/t2.png',
+        images: ['https://example.com/2.png'],
+      );
+      when(() => remote.getProducts(limit: 20, skip: 0, query: 'laptop'))
+          .thenThrow(dioError(DioExceptionType.connectionError));
+      when(() => local.getCachedProducts())
+          .thenReturn([sampleProduct, otherProduct]);
+
+      final result =
+          await repository.getProducts(limit: 20, skip: 0, query: 'laptop');
+
+      expect(result.products, [otherProduct]);
+      expect(result.total, 1);
+      expect(result.isFromCache, isTrue);
+    });
+
     test('returns cached products on NetworkFailure for first page (skip: 0)',
         () async {
       when(() => remote.getProducts(limit: 20, skip: 0))

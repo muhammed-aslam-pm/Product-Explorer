@@ -30,6 +30,7 @@ class _ProductListView extends StatefulWidget {
 
 class _ProductListViewState extends State<_ProductListView> {
   final _scrollController = ScrollController();
+  final _searchController = TextEditingController();
 
   @override
   void initState() {
@@ -42,6 +43,7 @@ class _ProductListViewState extends State<_ProductListView> {
     _scrollController
       ..removeListener(_onScroll)
       ..dispose();
+    _searchController.dispose();
     super.dispose();
   }
 
@@ -51,6 +53,11 @@ class _ProductListViewState extends State<_ProductListView> {
     if (position.pixels >= position.maxScrollExtent - 200) {
       context.read<ProductListCubit>().loadMore();
     }
+  }
+
+  void _clearSearch() {
+    _searchController.clear();
+    context.read<ProductListCubit>().submitSearch('');
   }
 
   @override
@@ -80,109 +87,157 @@ class _ProductListViewState extends State<_ProductListView> {
           ),
         ],
       ),
-      body: BlocConsumer<ProductListCubit, ProductListState>(
-        listenWhen: (previous, current) {
-          if (current is! ProductListLoaded) return false;
-          final prevLoadMore =
-              previous is ProductListLoaded ? previous.loadMoreError : null;
-          final prevRefresh =
-              previous is ProductListLoaded ? previous.refreshError : null;
-          return (current.loadMoreError != null &&
-                  current.loadMoreError != prevLoadMore) ||
-              (current.refreshError != null &&
-                  current.refreshError != prevRefresh);
-        },
-        listener: (context, state) {
-          if (state is! ProductListLoaded) return;
-          final message = state.refreshError ?? state.loadMoreError;
-          if (message != null) {
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(content: Text(message)),
-            );
-          }
-        },
-        builder: (context, state) {
-          return switch (state) {
-            ProductListInitial() || ProductListLoading() => const LoadingView(),
-            ProductListEmpty() => EmptyView(
-                onRefresh: () => context.read<ProductListCubit>().refresh(),
-              ),
-            ProductListError(:final message) => ErrorView(
-                message: message,
-                onRetry: () => context.read<ProductListCubit>().loadProducts(),
-              ),
-            ProductListLoaded(
-              :final products,
-              :final isFromCache,
-              :final isLoadingMore,
-            ) =>
-              Column(
-                children: [
-                  if (isFromCache)
-                    Material(
-                      color: colorScheme.tertiaryContainer,
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 16,
-                          vertical: 8,
-                        ),
-                        child: Row(
-                          children: [
-                            Icon(
-                              Icons.cloud_off_rounded,
-                              size: 18,
-                              color: colorScheme.onTertiaryContainer,
-                            ),
-                            const SizedBox(width: 8),
-                            Expanded(
-                              child: Text(
-                                'Offline mode — showing cached products',
-                                style: textTheme.labelMedium?.copyWith(
-                                  color: colorScheme.onTertiaryContainer,
-                                ),
+      body: Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+            child: ValueListenableBuilder<TextEditingValue>(
+              valueListenable: _searchController,
+              builder: (context, value, _) {
+                return TextField(
+                  controller: _searchController,
+                  textInputAction: TextInputAction.search,
+                  onChanged: (text) =>
+                      context.read<ProductListCubit>().searchProducts(text),
+                  onSubmitted: (text) =>
+                      context.read<ProductListCubit>().submitSearch(text),
+                  decoration: InputDecoration(
+                    hintText: 'Search products...',
+                    prefixIcon: const Icon(Icons.search),
+                    suffixIcon: value.text.isNotEmpty
+                        ? IconButton(
+                            onPressed: _clearSearch,
+                            tooltip: 'Clear search',
+                            icon: const Icon(Icons.close),
+                          )
+                        : null,
+                  ),
+                );
+              },
+            ),
+          ),
+          Expanded(
+            child: BlocConsumer<ProductListCubit, ProductListState>(
+              listenWhen: (previous, current) {
+                if (current is! ProductListLoaded) return false;
+                final prevLoadMore = previous is ProductListLoaded
+                    ? previous.loadMoreError
+                    : null;
+                final prevRefresh = previous is ProductListLoaded
+                    ? previous.refreshError
+                    : null;
+                return (current.loadMoreError != null &&
+                        current.loadMoreError != prevLoadMore) ||
+                    (current.refreshError != null &&
+                        current.refreshError != prevRefresh);
+              },
+              listener: (context, state) {
+                if (state is! ProductListLoaded) return;
+                final message = state.refreshError ?? state.loadMoreError;
+                if (message != null) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(content: Text(message)),
+                  );
+                }
+              },
+              builder: (context, state) {
+                return switch (state) {
+                  ProductListInitial() ||
+                  ProductListLoading() =>
+                    const LoadingView(),
+                  ProductListEmpty(:final query) => EmptyView(
+                      message: query.isEmpty
+                          ? 'No products found.'
+                          : 'No products found for "$query".',
+                      actionLabel: query.isEmpty ? 'Refresh' : 'Clear search',
+                      onRefresh: query.isEmpty
+                          ? () => context.read<ProductListCubit>().refresh()
+                          : _clearSearch,
+                    ),
+                  ProductListError(:final message) => ErrorView(
+                      message: message,
+                      onRetry: () =>
+                          context.read<ProductListCubit>().loadProducts(),
+                    ),
+                  ProductListLoaded(
+                    :final products,
+                    :final isFromCache,
+                    :final isLoadingMore,
+                  ) =>
+                    Column(
+                      children: [
+                        if (isFromCache)
+                          Material(
+                            color: colorScheme.tertiaryContainer,
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 16,
+                                vertical: 8,
+                              ),
+                              child: Row(
+                                children: [
+                                  Icon(
+                                    Icons.cloud_off_rounded,
+                                    size: 18,
+                                    color: colorScheme.onTertiaryContainer,
+                                  ),
+                                  const SizedBox(width: 8),
+                                  Expanded(
+                                    child: Text(
+                                      'Offline mode — showing cached products',
+                                      style: textTheme.labelMedium?.copyWith(
+                                        color: colorScheme.onTertiaryContainer,
+                                      ),
+                                    ),
+                                  ),
+                                ],
                               ),
                             ),
-                          ],
+                          ),
+                        Expanded(
+                          child: RefreshIndicator(
+                            onRefresh: () =>
+                                context.read<ProductListCubit>().refresh(),
+                            child: ListView.separated(
+                              controller: _scrollController,
+                              physics: const AlwaysScrollableScrollPhysics(),
+                              padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+                              itemCount:
+                                  products.length + (isLoadingMore ? 1 : 0),
+                              separatorBuilder: (_, _) =>
+                                  const SizedBox(height: 12),
+                              itemBuilder: (context, index) {
+                                if (index >= products.length) {
+                                  return const Padding(
+                                    padding: EdgeInsets.symmetric(vertical: 16),
+                                    child: Center(
+                                      child: CircularProgressIndicator(),
+                                    ),
+                                  );
+                                }
+                                return ProductCard(
+                                  product: products[index],
+                                  onTap: () {
+                                    Navigator.of(context).push(
+                                      MaterialPageRoute<void>(
+                                        builder: (_) => ProductDetailPage(
+                                          productId: products[index].id,
+                                        ),
+                                      ),
+                                    );
+                                  },
+                                );
+                              },
+                            ),
+                          ),
                         ),
-                      ),
+                      ],
                     ),
-                  Expanded(
-                    child: RefreshIndicator(
-                      onRefresh: () =>
-                          context.read<ProductListCubit>().refresh(),
-                      child: ListView.separated(
-                        controller: _scrollController,
-                        physics: const AlwaysScrollableScrollPhysics(),
-                        padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
-                        itemCount: products.length + (isLoadingMore ? 1 : 0),
-                        separatorBuilder: (_, _) => const SizedBox(height: 12),
-                        itemBuilder: (context, index) {
-                          if (index >= products.length) {
-                            return const Padding(
-                              padding: EdgeInsets.symmetric(vertical: 16),
-                              child: Center(child: CircularProgressIndicator()),
-                            );
-                          }
-                          return ProductCard(
-                            product: products[index],
-                            onTap: () {
-                              Navigator.of(context).push(
-                                MaterialPageRoute<void>(
-                                  builder: (_) => ProductDetailPage(
-                                    productId: products[index].id,
-                                  ),
-                                ),
-                              );
-                            },
-                          );
-                        },
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-          };
-        },
+                };
+              },
+            ),
+          ),
+        ],
       ),
     );
   }

@@ -1,11 +1,18 @@
+import 'dart:async';
+
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:product_explorer/core/di/injection.dart';
+import 'package:product_explorer/core/error/failure.dart';
 import 'package:product_explorer/features/products/domain/entities/product.dart';
 import 'package:product_explorer/features/products/domain/repositories/product_repository.dart';
 import 'package:product_explorer/features/products/presentation/cubit/product_detail_cubit.dart';
 import 'package:product_explorer/features/products/presentation/cubit/product_list_cubit.dart';
 import 'package:product_explorer/features/products/presentation/pages/product_detail_page.dart';
+import 'package:product_explorer/features/products/presentation/widgets/empty_view.dart';
+import 'package:product_explorer/features/products/presentation/widgets/error_view.dart';
+import 'package:product_explorer/features/products/presentation/widgets/loading_view.dart';
 import 'package:product_explorer/features/products/presentation/widgets/product_card.dart';
 import 'package:product_explorer/main.dart';
 
@@ -38,6 +45,7 @@ void main() {
     when(() => repository.getProducts(
           limit: any(named: 'limit'),
           skip: any(named: 'skip'),
+          query: any(named: 'query'),
         )).thenAnswer(
       (_) async => (products: [testProduct], total: 1, isFromCache: false),
     );
@@ -65,5 +73,62 @@ void main() {
 
     expect(find.byType(ProductDetailPage), findsOneWidget);
     expect(find.text('Product Details'), findsOneWidget);
+  });
+
+  testWidgets('Search shows loading, empty with clear search, and error with retry',
+      (WidgetTester tester) async {
+    final searchCompleter =
+        Completer<({List<Product> products, int total, bool isFromCache})>();
+
+    when(() => repository.getProducts(limit: 20, skip: 0, query: 'unknown'))
+        .thenAnswer((_) => searchCompleter.future);
+
+    await tester.pumpWidget(const ProductExplorerApp());
+    await tester.pump();
+    await tester.pump();
+
+    await tester.enterText(find.byType(TextField), 'unknown');
+    await tester.testTextInput.receiveAction(TextInputAction.search);
+    await tester.pump();
+
+    expect(find.byType(LoadingView), findsOneWidget);
+
+    searchCompleter
+        .complete((products: <Product>[], total: 0, isFromCache: false));
+    await tester.pump();
+    await tester.pump();
+
+    expect(find.byType(EmptyView), findsOneWidget);
+    expect(find.text('No products found for "unknown".'), findsOneWidget);
+
+    await tester.tap(find.text('Clear search'));
+    await tester.pump();
+    await tester.pump();
+
+    expect(find.byType(ProductCard), findsOneWidget);
+
+    var failCount = 0;
+    when(() => repository.getProducts(limit: 20, skip: 0, query: 'phone'))
+        .thenAnswer((_) async {
+      failCount++;
+      if (failCount == 1) {
+        throw const NetworkFailure('Search failed');
+      }
+      return (products: [testProduct], total: 1, isFromCache: false);
+    });
+
+    await tester.enterText(find.byType(TextField), 'phone');
+    await tester.testTextInput.receiveAction(TextInputAction.search);
+    await tester.pump();
+    await tester.pump();
+
+    expect(find.byType(ErrorView), findsOneWidget);
+    expect(find.text('Search failed'), findsOneWidget);
+
+    await tester.tap(find.text('Retry'));
+    await tester.pump();
+    await tester.pump();
+
+    expect(find.byType(ProductCard), findsOneWidget);
   });
 }

@@ -10,12 +10,17 @@ class ProductRemoteDataSource {
   Future<({List<ProductModel> products, int total})> getProducts({
     int limit = 20,
     int skip = 0,
+    String? query,
   }) async {
+    final trimmedQuery = query?.trim();
+    final hasQuery = trimmedQuery != null && trimmedQuery.isNotEmpty;
+
     final response = await _dio.get<Map<String, dynamic>>(
-      '/products',
+      hasQuery ? '/products/search' : '/products',
       queryParameters: {
         'limit': limit,
         'skip': skip,
+        if (hasQuery) 'q': trimmedQuery,
       },
     );
 

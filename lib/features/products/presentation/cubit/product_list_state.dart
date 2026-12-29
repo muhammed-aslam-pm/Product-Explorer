@@ -20,6 +20,7 @@ class ProductListLoaded extends ProductListState {
   const ProductListLoaded({
     required this.products,
     required this.total,
+    this.query = '',
     this.isFromCache = false,
     this.isLoadingMore = false,
     this.loadMoreError,
@@ -28,6 +29,7 @@ class ProductListLoaded extends ProductListState {
 
   final List<Product> products;
   final int total;
+  final String query;
   final bool isFromCache;
   final bool isLoadingMore;
   final String? loadMoreError;
@@ -38,6 +40,7 @@ class ProductListLoaded extends ProductListState {
   ProductListLoaded copyWith({
     List<Product>? products,
     int? total,
+    String? query,
     bool? isFromCache,
     bool? isLoadingMore,
     String? loadMoreError,
@@ -48,6 +51,7 @@ class ProductListLoaded extends ProductListState {
     return ProductListLoaded(
       products: products ?? this.products,
       total: total ?? this.total,
+      query: query ?? this.query,
       isFromCache: isFromCache ?? this.isFromCache,
       isLoadingMore: isLoadingMore ?? this.isLoadingMore,
       loadMoreError:
@@ -61,6 +65,7 @@ class ProductListLoaded extends ProductListState {
   List<Object?> get props => [
         products,
         total,
+        query,
         isFromCache,
         isLoadingMore,
         loadMoreError,
@@ -69,14 +74,20 @@ class ProductListLoaded extends ProductListState {
 }
 
 class ProductListEmpty extends ProductListState {
-  const ProductListEmpty();
+  const ProductListEmpty({this.query = ''});
+
+  final String query;
+
+  @override
+  List<Object?> get props => [query];
 }
 
 class ProductListError extends ProductListState {
-  const ProductListError(this.message);
+  const ProductListError(this.message, {this.query = ''});
 
   final String message;
+  final String query;
 
   @override
-  List<Object?> get props => [message];
+  List<Object?> get props => [message, query];
 }
