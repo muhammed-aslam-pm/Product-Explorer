@@ -4,9 +4,9 @@ Flutter app for browsing and searching products from the [DummyJSON Products API
 
 ## Screenshots
 
-| Product List | Product Details |
-| --- | --- |
-| <img src="screenshots/product_list.jpg" width="280" alt="Product List" /> | <img src="screenshots/product_detail.jpg" width="280" alt="Product Details" /> |
+| Product List | Product Details | Offline Mode |
+| --- | --- | --- |
+| <img src="screenshots/product_list.jpg" width="240" alt="Product List" /> | <img src="screenshots/product_detail.jpg" width="240" alt="Product Details" /> | <img src="screenshots/offline_mode.jpg" width="240" alt="Offline Mode" /> |
 
 ## Setup
 
@@ -33,6 +33,10 @@ All tests use `mocktail` and `bloc_test` and run without network access.
 flutter analyze
 flutter test
 ```
+
+## CI
+
+GitHub Actions runs `.github/workflows/ci.yml` on every push and pull request to install dependencies (`flutter pub get`), check static analysis (`flutter analyze`), and run the test suite (`flutter test`) on `ubuntu-latest` using the stable Flutter channel.
 
 ## Architecture
 
