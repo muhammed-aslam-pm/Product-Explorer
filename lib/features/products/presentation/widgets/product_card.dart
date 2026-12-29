@@ -1,6 +1,7 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:product_explorer/features/products/domain/entities/product.dart';
+import 'package:product_explorer/features/products/presentation/widgets/shimmer_box.dart';
 
 class ProductCard extends StatelessWidget {
   const ProductCard({
@@ -172,12 +173,10 @@ class _ProductThumbnail extends StatelessWidget {
               width: 104,
               height: 104,
               fit: BoxFit.cover,
-              placeholder: (_, _) => const Center(
-                child: SizedBox(
-                  width: 22,
-                  height: 22,
-                  child: CircularProgressIndicator(strokeWidth: 2),
-                ),
+              placeholder: (_, _) => const ShimmerBox(
+                width: 104,
+                height: 104,
+                borderRadius: 12,
               ),
               errorWidget: (_, _, _) => Icon(
                 Icons.image_not_supported_outlined,

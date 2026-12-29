@@ -68,24 +68,6 @@ class _ProductListViewState extends State<_ProductListView> {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Product Explorer'),
-        actions: [
-          BlocBuilder<ProductListCubit, ProductListState>(
-            builder: (context, state) {
-              if (state is! ProductListLoaded) return const SizedBox.shrink();
-              return Padding(
-                padding: const EdgeInsets.only(right: 16),
-                child: Center(
-                  child: Text(
-                    '${state.products.length}/${state.total}',
-                    style: textTheme.labelMedium?.copyWith(
-                      color: colorScheme.onSurfaceVariant,
-                    ),
-                  ),
-                ),
-              );
-            },
-          ),
-        ],
       ),
       body: Column(
         children: [
@@ -219,12 +201,7 @@ class _ProductListViewState extends State<_ProductListView> {
                                   const SizedBox(height: 12),
                               itemBuilder: (context, index) {
                                 if (index >= products.length) {
-                                  return const Padding(
-                                    padding: EdgeInsets.symmetric(vertical: 16),
-                                    child: Center(
-                                      child: CircularProgressIndicator(),
-                                    ),
-                                  );
+                                  return const ProductSkeletonCard();
                                 }
                                 return ProductCard(
                                   product: products[index],

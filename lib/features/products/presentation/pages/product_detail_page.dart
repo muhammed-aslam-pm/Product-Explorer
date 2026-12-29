@@ -7,6 +7,7 @@ import 'package:product_explorer/features/products/domain/entities/review.dart';
 import 'package:product_explorer/features/products/presentation/cubit/product_detail_cubit.dart';
 import 'package:product_explorer/features/products/presentation/cubit/product_detail_state.dart';
 import 'package:product_explorer/features/products/presentation/widgets/error_view.dart';
+import 'package:product_explorer/features/products/presentation/widgets/shimmer_box.dart';
 
 class ProductDetailPage extends StatelessWidget {
   const ProductDetailPage({
@@ -35,9 +36,7 @@ class _ProductDetailView extends StatelessWidget {
       body: BlocBuilder<ProductDetailCubit, ProductDetailState>(
         builder: (context, state) {
           return switch (state) {
-            ProductDetailLoading() => const Center(
-                child: CircularProgressIndicator(),
-              ),
+            ProductDetailLoading() => const _DetailLoadingView(),
             ProductDetailError(:final message) => ErrorView(
                 message: message,
                 onRetry: () => context.read<ProductDetailCubit>().retry(),
@@ -71,7 +70,10 @@ class _ProductDetailContent extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          _ImageGallery(images: images),
+          _ImageGallery(
+            productId: product.id,
+            images: images,
+          ),
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
             child: Column(
@@ -270,9 +272,67 @@ class _ProductDetailContent extends StatelessWidget {
   }
 }
 
-class _ImageGallery extends StatefulWidget {
-  const _ImageGallery({required this.images});
+class _DetailLoadingView extends StatelessWidget {
+  const _DetailLoadingView();
 
+  @override
+  Widget build(BuildContext context) {
+    return const SingleChildScrollView(
+      padding: EdgeInsets.only(bottom: 32),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          ShimmerBox(height: 300, borderRadius: 0),
+          Padding(
+            padding: EdgeInsets.fromLTRB(16, 16, 16, 0),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    ShimmerBox(width: 90, height: 22, borderRadius: 8),
+                    ShimmerBox(width: 110, height: 18, borderRadius: 6),
+                  ],
+                ),
+                SizedBox(height: 14),
+                ShimmerBox(height: 26, borderRadius: 8),
+                SizedBox(height: 8),
+                ShimmerBox(width: 140, height: 18, borderRadius: 6),
+                SizedBox(height: 18),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    ShimmerBox(width: 100, height: 28, borderRadius: 8),
+                    ShimmerBox(width: 64, height: 28, borderRadius: 10),
+                  ],
+                ),
+                SizedBox(height: 24),
+                ShimmerBox(width: 110, height: 20, borderRadius: 6),
+                SizedBox(height: 10),
+                ShimmerBox(height: 14, borderRadius: 6),
+                SizedBox(height: 8),
+                ShimmerBox(height: 14, borderRadius: 6),
+                SizedBox(height: 8),
+                ShimmerBox(width: 220, height: 14, borderRadius: 6),
+                SizedBox(height: 24),
+                ShimmerBox(height: 150, borderRadius: 16),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _ImageGallery extends StatefulWidget {
+  const _ImageGallery({
+    required this.productId,
+    required this.images,
+  });
+
+  final int productId;
   final List<String> images;
 
   @override
@@ -304,18 +364,29 @@ class _ImageGalleryState extends State<_ImageGallery> {
               controller: _pageController,
               itemCount: widget.images.length,
               onPageChanged: (index) => setState(() => _currentPage = index),
-              itemBuilder: (_, index) => CachedNetworkImage(
-                imageUrl: widget.images[index],
-                fit: BoxFit.contain,
-                placeholder: (_, _) => const Center(
-                  child: CircularProgressIndicator(),
-                ),
-                errorWidget: (_, _, _) => Icon(
-                  Icons.image_not_supported_outlined,
-                  size: 48,
-                  color: colorScheme.onSurfaceVariant,
-                ),
-              ),
+              itemBuilder: (_, index) {
+                final image = CachedNetworkImage(
+                  imageUrl: widget.images[index],
+                  fit: BoxFit.contain,
+                  fadeInDuration: Duration.zero,
+                  placeholder: (_, _) => const ShimmerBox(
+                    height: 300,
+                    borderRadius: 0,
+                  ),
+                  errorWidget: (_, _, _) => Icon(
+                    Icons.image_not_supported_outlined,
+                    size: 48,
+                    color: colorScheme.onSurfaceVariant,
+                  ),
+                );
+                if (index == 0) {
+                  return Hero(
+                    tag: 'product-image-${widget.productId}',
+                    child: image,
+                  );
+                }
+                return image;
+              },
             ),
           ),
         ),
