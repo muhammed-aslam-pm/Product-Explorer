@@ -131,4 +131,41 @@ void main() {
 
     expect(find.byType(ProductCard), findsOneWidget);
   });
+
+  testWidgets('Shows offline banner with Retry when serving cached products',
+      (WidgetTester tester) async {
+    var calls = 0;
+    when(() => repository.getProducts(
+          limit: any(named: 'limit'),
+          skip: any(named: 'skip'),
+          query: any(named: 'query'),
+        )).thenAnswer((_) async {
+      calls++;
+      return (
+        products: [testProduct],
+        total: 1,
+        isFromCache: calls == 1,
+      );
+    });
+
+    await tester.pumpWidget(const ProductExplorerApp());
+    await tester.pump();
+    await tester.pump();
+
+    expect(
+      find.text('Offline mode — showing cached products'),
+      findsOneWidget,
+    );
+    expect(find.text('Retry'), findsOneWidget);
+
+    await tester.tap(find.text('Retry'));
+    await tester.pump();
+    await tester.pump();
+
+    expect(
+      find.text('Offline mode — showing cached products'),
+      findsNothing,
+    );
+    expect(find.byType(ProductCard), findsOneWidget);
+  });
 }

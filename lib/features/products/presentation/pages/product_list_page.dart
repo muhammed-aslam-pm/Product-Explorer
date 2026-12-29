@@ -172,7 +172,7 @@ class _ProductListViewState extends State<_ProductListView> {
                             child: Padding(
                               padding: const EdgeInsets.symmetric(
                                 horizontal: 16,
-                                vertical: 8,
+                                vertical: 4,
                               ),
                               child: Row(
                                 children: [
@@ -189,6 +189,17 @@ class _ProductListViewState extends State<_ProductListView> {
                                         color: colorScheme.onTertiaryContainer,
                                       ),
                                     ),
+                                  ),
+                                  TextButton(
+                                    onPressed: () => context
+                                        .read<ProductListCubit>()
+                                        .loadProducts(),
+                                    style: TextButton.styleFrom(
+                                      foregroundColor:
+                                          colorScheme.onTertiaryContainer,
+                                      visualDensity: VisualDensity.compact,
+                                    ),
+                                    child: const Text('Retry'),
                                   ),
                                 ],
                               ),
